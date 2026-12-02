@@ -1,0 +1,51 @@
+name: Rust check (compile + unit tests)
+
+# Compiles Aruna Ground Control Station (Rust + Slint) from any branch or PR of the private Rust repo and runs the
+# unit tests of both crates. No zip, no release: only a pass / fail in this repo's Actions tab.
+# (The Rust repo cannot run its own Actions right now: account billing / spending limit.)
+# ref: a branch (pr/stage7-photos), a commit SHA, or a PR head (refs/pull/46/head)
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branch, SHA or refs/pull/<n>/head of Aruna-Ground-Control-Station-Rust
+        required: true
+        default: main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rust-check-${{ inputs.ref }}
+  cancel-in-progress: true
+
+env:
+  SRC: alaminsr26/Aruna-Ground-Control-Station-Rust
+
+jobs:
+  windows:
+    name: rust ${{ inputs.ref }}
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ env.SRC }}
+          ref: ${{ inputs.ref }}
+          token: ${{ secrets.SRC_TOKEN || secrets.SCR_TOKEN }}
+          persist-credentials: false
+
+      - name: Commit
+        shell: bash
+        run: git log -1 --format='%H %s'
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Build
+        run: cargo build --release
+
+      - name: Tests
+        run: |
+          cargo test --release
+          cargo test --release --manifest-path crates/aruna-mav/Cargo.toml
