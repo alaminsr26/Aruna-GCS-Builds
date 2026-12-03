@@ -1,8 +1,10 @@
-name: Rust Windows exe
+name: Rust Windows installer
 
-# Builds ArunaGCS.exe (Aruna Ground Control Station, Rust + Slint) from any branch of the private Rust repo and puts
-# it on a pre-release of this repo: rust-v<version>-test, the exe alone (no installer, no AI files: AUTOTRACK takes
-# ONNX Runtime + DirectML + the models from Aruna GCS V2 installed on the laptop). Also kept as a run artifact.
+# Builds the Windows installer of Aruna Ground Control Station (Rust + Slint), complete like the V2 installer:
+# ArunaGCS.exe, ONNX Runtime + DirectML (NuGet), the AI models the app uses (newest ai-models-* pre-release of this
+# repo), the Aruna Link package (link-update/aruna-link-*.zip from the newest gcs-v*-test pre-release) and the
+# wizard pictures of V2 (installer-rust/). Own AppId and folder, so Aruna GCS V2 stays installed next to it.
+# Result: pre-release rust-v<version>-test with ArunaGCS-Rust-Setup-<version>.exe (+ the exe alone).
 on:
   workflow_dispatch:
     inputs:
@@ -22,44 +24,129 @@ env:
   SRC: alaminsr26/Aruna-Ground-Control-Station-Rust
 
 jobs:
-  exe:
-    name: exe ${{ inputs.ref }}
+  installer:
+    name: installer ${{ inputs.ref }}
     runs-on: windows-latest
     steps:
+      - uses: actions/checkout@v4
+
       - uses: actions/checkout@v4
         with:
           repository: ${{ env.SRC }}
           ref: ${{ inputs.ref }}
           token: ${{ secrets.SRC_TOKEN || secrets.SCR_TOKEN }}
           persist-credentials: false
+          path: src-rust
 
       - name: Commit
         shell: bash
+        working-directory: src-rust
         run: git log -1 --format='%H %s'
 
       - uses: dtolnay/rust-toolchain@stable
 
       - uses: Swatinem/rust-cache@v2
         with:
+          workspaces: src-rust
           key: release-exe
 
       - name: Build (release, as shipped)
+        working-directory: src-rust
         run: cargo build --release
 
-      - name: Name
+      - name: Version
         shell: pwsh
         run: |
-          $v = (Select-String -Path Cargo.toml -Pattern '^version = "(.*)"').Matches[0].Groups[1].Value
-          $sha = (git rev-parse --short HEAD)
-          New-Item -ItemType Directory out | Out-Null
-          Copy-Item target/release/aruna-gcs.exe "out/ArunaGCS-Rust-$v.exe"
+          $v = (Select-String -Path src-rust\Cargo.toml -Pattern '^version = "(.*)"').Matches[0].Groups[1].Value
+          $sha = (git -C src-rust rev-parse --short HEAD)
           "V=$v" | Out-File -FilePath $env:GITHUB_ENV -Append
           "SHA=$sha" | Out-File -FilePath $env:GITHUB_ENV -Append
 
+      - name: ONNX Runtime + DirectML
+        shell: pwsh
+        run: |
+          $ver = $null
+          foreach ($v in @("1.22.1", "1.22.0", "1.21.1", "1.20.1")) {
+            try { Invoke-WebRequest -Uri "https://www.nuget.org/api/v2/package/Microsoft.ML.OnnxRuntime.DirectML/$v" -OutFile ort.zip; $ver = $v; break } catch { }
+          }
+          if (-not $ver) { throw "ONNX Runtime DirectML package not found" }
+          Expand-Archive ort.zip -DestinationPath ort -Force
+          Invoke-WebRequest -Uri "https://www.nuget.org/api/v2/package/Microsoft.AI.DirectML/1.15.4" -OutFile dml.zip
+          Expand-Archive dml.zip -DestinationPath dml -Force
+          Write-Host "::notice title=AI::ONNX Runtime $ver with DirectML 1.15.4"
+
+      # only the models the Rust app loads (VitTrack, DINOv2, MobileSAM, YOLO26 n / s / m)
+      - name: AI models
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '[.[] | select(.tag_name | startswith("ai-models-"))] | sort_by(.created_at) | last | .tag_name')
+          [ -n "$tag" ] || { echo "no ai-models-* release"; exit 1; }
+          echo "::notice title=AI models::$tag"
+          mkdir -p models
+          for f in vittrack.onnx dinov2_s14.onnx mobilesam_encoder.onnx mobilesam_decoder.onnx yolo26n.onnx yolo26s.onnx yolo26m.onnx LICENSES.txt manifest.json; do
+            gh release download "$tag" -R "$GITHUB_REPOSITORY" -p "$f" -D models --clobber || echo "missing $f"
+          done
+          [ -f models/vittrack.onnx ] || { echo "vittrack.onnx missing"; exit 1; }
+          ls -la models
+
+      # the Aruna Link package that goes with the GCS (newest gcs-v*-test pre-release of this repo)
+      - name: Aruna Link package
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '[.[] | select(.tag_name | test("^gcs-v[0-9.]+-test$")) | select(any(.assets[]; .name | startswith("aruna-link-")))] | sort_by(.created_at) | last | .tag_name')
+          [ -n "$tag" ] || { echo "no gcs-v*-test release with an Aruna Link package"; exit 1; }
+          echo "::notice title=Aruna Link::$tag"
+          mkdir -p link-update
+          gh release download "$tag" -R "$GITHUB_REPOSITORY" -p "aruna-link-*.zip" -D link-update --clobber
+          ls -la link-update
+
+      - name: Bundle
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist, dist\models, dist\link-update | Out-Null
+          Copy-Item src-rust\target\release\aruna-gcs.exe dist\ArunaGCS.exe
+          Copy-Item ort\runtimes\win-x64\native\onnxruntime*.dll dist\
+          Copy-Item dml\bin\x64-win\DirectML.dll dist\
+          Copy-Item models\* dist\models\
+          Copy-Item link-update\*.zip dist\link-update\
+          Copy-Item src-rust\RELEASE_NOTES.md dist\
+          Copy-Item src-rust\README.md dist\ -ErrorAction SilentlyContinue
+          $root = (Resolve-Path dist).Path
+          Get-ChildItem -Recurse -File dist | ForEach-Object { "{0,-50} {1,8:N1} MB" -f $_.FullName.Substring($root.Length), ($_.Length / 1MB) }
+
+      - name: Build installer (Inno Setup)
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress | Out-Null }
+          & $iscc /DAppVersion=$env:V /DSrcDir=..\src-rust installer-rust\aruna-rust.iss
+          if ($LASTEXITCODE -ne 0) { throw "ISCC failed" }
+          New-Item -ItemType Directory -Force out | Out-Null
+          Copy-Item installer-rust\Output\*.exe out\
+          Copy-Item dist\ArunaGCS.exe "out\ArunaGCS-Rust-$env:V.exe"
+          Get-ChildItem out
+
+      # the pre-release page shows only this version's section of RELEASE_NOTES.md
+      - name: Release notes of this version
+        shell: pwsh
+        run: |
+          $out = @(); $in = $false
+          foreach ($l in (Get-Content src-rust\RELEASE_NOTES.md -Encoding UTF8)) {
+            if ($l -match '^## ') { if ($in) { break }; $in = $l -match ('^## ' + [regex]::Escape($env:V) + '(\s|$)'); continue }
+            if ($in) { $out += $l }
+          }
+          if (-not ($out -join '').Trim()) { $out = @("No release notes for $env:V in RELEASE_NOTES.md.") }
+          $out = @("Aruna Ground Control Station (Rust) $env:V from ${{ inputs.ref }} ($env:SHA).", "") + $out
+          Set-Content notes-version.md -Value ($out -join "`n") -Encoding UTF8
+
       - uses: actions/upload-artifact@v4
         with:
-          name: ArunaGCS-Rust-${{ env.V }}-exe
-          path: out/ArunaGCS-Rust-${{ env.V }}.exe
+          name: ArunaGCS-Rust-${{ env.V }}
+          path: out/*.exe
 
       - name: Pre-release
         shell: bash
@@ -68,6 +155,5 @@ jobs:
         run: |
           tag="rust-v${V}-test"
           gh release delete "$tag" -R "$GITHUB_REPOSITORY" --yes --cleanup-tag 2>/dev/null || true
-          gh release create "$tag" "out/ArunaGCS-Rust-${V}.exe" -R "$GITHUB_REPOSITORY" --prerelease \
-            --title "Aruna GCS Rust ${V} (test)" \
-            --notes "ArunaGCS.exe ${V} from ${{ inputs.ref }} (${SHA}). Exe only: AUTOTRACK / HYBRID use ONNX Runtime, DirectML and the models of Aruna GCS V2 installed on this laptop. What changed: RELEASE_NOTES.md in the Rust repo."
+          gh release create "$tag" out/*.exe -R "$GITHUB_REPOSITORY" --prerelease \
+            --title "Aruna GCS Rust ${V} (test)" --notes-file notes-version.md
