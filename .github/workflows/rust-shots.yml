@@ -11,7 +11,7 @@ on:
         default: main
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: rust-shots-${{ inputs.ref }}
@@ -34,6 +34,10 @@ jobs:
           token: ${{ secrets.SRC_TOKEN || secrets.SCR_TOKEN }}
           persist-credentials: false
 
+      - uses: actions/checkout@v4
+        with:
+          path: builds
+
       - uses: dtolnay/rust-toolchain@stable
 
       - uses: Swatinem/rust-cache@v2
@@ -54,3 +58,20 @@ jobs:
         with:
           name: shots
           path: shots/*.png
+
+      # the PNGs on the branch "shots" of this repo (one commit, replaced each run): readable with git alone
+      - name: To the branch shots
+        if: always()
+        shell: bash
+        run: |
+          cd builds
+          git config user.name "aruna-ci"
+          git config user.email "ci@aruna.local"
+          git checkout --orphan shots-new
+          git rm -rq --cached . || true
+          rm -rf ./* .github 2>/dev/null || true
+          mkdir -p png
+          cp ../shots/*.png png/ 2>/dev/null || true
+          git add png
+          git commit -qm "shots ${{ inputs.ref }}"
+          git push -f origin HEAD:shots
