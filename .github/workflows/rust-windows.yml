@@ -1,0 +1,73 @@
+name: Rust Windows exe
+
+# Builds ArunaGCS.exe (Aruna Ground Control Station, Rust + Slint) from any branch of the private Rust repo and puts
+# it on a pre-release of this repo: rust-v<version>-test, the exe alone (no installer, no AI files: AUTOTRACK takes
+# ONNX Runtime + DirectML + the models from Aruna GCS V2 installed on the laptop). Also kept as a run artifact.
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branch, SHA or refs/pull/<n>/head of Aruna-Ground-Control-Station-Rust
+        required: true
+        default: main
+
+permissions:
+  contents: write
+
+concurrency:
+  group: rust-windows-${{ inputs.ref }}
+  cancel-in-progress: true
+
+env:
+  SRC: alaminsr26/Aruna-Ground-Control-Station-Rust
+
+jobs:
+  exe:
+    name: exe ${{ inputs.ref }}
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ env.SRC }}
+          ref: ${{ inputs.ref }}
+          token: ${{ secrets.SRC_TOKEN || secrets.SCR_TOKEN }}
+          persist-credentials: false
+
+      - name: Commit
+        shell: bash
+        run: git log -1 --format='%H %s'
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: release-exe
+
+      - name: Build (release, as shipped)
+        run: cargo build --release
+
+      - name: Name
+        shell: pwsh
+        run: |
+          $v = (Select-String -Path Cargo.toml -Pattern '^version = "(.*)"').Matches[0].Groups[1].Value
+          $sha = (git rev-parse --short HEAD)
+          New-Item -ItemType Directory out | Out-Null
+          Copy-Item target/release/aruna-gcs.exe "out/ArunaGCS-Rust-$v.exe"
+          "V=$v" | Out-File -FilePath $env:GITHUB_ENV -Append
+          "SHA=$sha" | Out-File -FilePath $env:GITHUB_ENV -Append
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ArunaGCS-Rust-${{ env.V }}-exe
+          path: out/ArunaGCS-Rust-${{ env.V }}.exe
+
+      - name: Pre-release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="rust-v${V}-test"
+          gh release delete "$tag" -R "$GITHUB_REPOSITORY" --yes --cleanup-tag 2>/dev/null || true
+          gh release create "$tag" "out/ArunaGCS-Rust-${V}.exe" -R "$GITHUB_REPOSITORY" --prerelease \
+            --title "Aruna GCS Rust ${V} (test)" \
+            --notes "ArunaGCS.exe ${V} from ${{ inputs.ref }} (${SHA}). Exe only: AUTOTRACK / HYBRID use ONNX Runtime, DirectML and the models of Aruna GCS V2 installed on this laptop. What changed: RELEASE_NOTES.md in the Rust repo."
