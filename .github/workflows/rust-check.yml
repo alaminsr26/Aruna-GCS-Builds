@@ -21,6 +21,10 @@ concurrency:
 
 env:
   SRC: alaminsr26/Aruna-Ground-Control-Station-Rust
+  # a check, not a release: no LTO / one codegen unit (that is the slow part), so build and tests share it
+  CARGO_PROFILE_RELEASE_LTO: "false"
+  CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
+  CARGO_INCREMENTAL: "0"
 
 jobs:
   windows:
@@ -43,7 +47,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
 
       - name: Build
-        run: cargo build --release
+        run: cargo build --release --all-targets
 
       - name: Tests
         run: |
