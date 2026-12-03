@@ -49,8 +49,10 @@ jobs:
         shell: pwsh
         run: |
           $env:ARUNA_SHOTS = "$PWD\shots"
-          $p = Start-Process -FilePath target\release\aruna-gcs.exe -PassThru
-          if (-not $p.WaitForExit(120000)) { $p.Kill(); Write-Host "::warning::timed out" }
+          $p = Start-Process -FilePath target\release\aruna-gcs.exe -PassThru -RedirectStandardError err.txt -RedirectStandardOutput out.txt
+          if (-not $p.WaitForExit(180000)) { $p.Kill(); Write-Host "::warning::timed out" }
+          Write-Host "exit: $($p.ExitCode)"
+          Get-Content err.txt -Tail 40 -ErrorAction SilentlyContinue
           Get-ChildItem shots
 
       - uses: actions/upload-artifact@v4
