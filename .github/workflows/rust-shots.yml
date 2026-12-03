@@ -1,0 +1,56 @@
+name: Rust screenshots
+
+# Draws every tab of Aruna Ground Control Station (Rust + Slint) with the software renderer (ARUNA_SHOTS) at 1920×1080
+# and 1366×768 and keeps the PNGs as an artifact "shots". For checking the screens without a PC; never a release.
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branch, SHA or refs/pull/<n>/head of Aruna-Ground-Control-Station-Rust
+        required: true
+        default: main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rust-shots-${{ inputs.ref }}
+  cancel-in-progress: true
+
+env:
+  SRC: alaminsr26/Aruna-Ground-Control-Station-Rust
+  CARGO_PROFILE_RELEASE_LTO: "false"
+  CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
+  CARGO_INCREMENTAL: "0"
+
+jobs:
+  shots:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ env.SRC }}
+          ref: ${{ inputs.ref }}
+          token: ${{ secrets.SRC_TOKEN || secrets.SCR_TOKEN }}
+          persist-credentials: false
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Build
+        run: cargo build --release
+
+      - name: Screenshots
+        shell: pwsh
+        run: |
+          $env:ARUNA_SHOTS = "$PWD\shots"
+          $p = Start-Process -FilePath target\release\aruna-gcs.exe -PassThru
+          if (-not $p.WaitForExit(120000)) { $p.Kill(); Write-Host "::warning::timed out" }
+          Get-ChildItem shots
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shots
+          path: shots/*.png
