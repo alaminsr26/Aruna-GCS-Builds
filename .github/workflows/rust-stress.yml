@@ -56,6 +56,7 @@ jobs:
         run: |
           $env:ARUNA_STRESS = "${{ inputs.levels }}"
           $env:ARUNA_STRESS_SECS = "${{ inputs.secs }}"
+          $env:ARUNA_STRESS_SW = "1"
           $env:ARUNA_STRESS_OUT = "$PWD\stress"
           $env:RUST_BACKTRACE = "1"
           $p = Start-Process -FilePath target\release\aruna-gcs.exe -PassThru -RedirectStandardError stress-err.txt -RedirectStandardOutput stress-out.txt
