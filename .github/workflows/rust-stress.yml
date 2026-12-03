@@ -1,0 +1,83 @@
+name: Rust stress test
+
+# Load test by levels (ARUNA_STRESS): fake ArduPlane on UDP, mission in PLAN, fake ADS-B, tab / map / window actions.
+# Results (stress.csv, summary.md / json) on the branch "stress". No GPU here: the window is drawn by the CPU.
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branch, SHA or refs/pull/<n>/head of Aruna-Ground-Control-Station-Rust
+        required: true
+        default: main
+      levels:
+        description: Levels (1-4, 3, 1,3)
+        default: "1-4"
+      secs:
+        description: Seconds per level
+        default: "60"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: rust-stress-${{ inputs.ref }}
+  cancel-in-progress: true
+
+env:
+  SRC: alaminsr26/Aruna-Ground-Control-Station-Rust
+  CARGO_PROFILE_RELEASE_LTO: "false"
+  CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
+  CARGO_INCREMENTAL: "0"
+
+jobs:
+  stress:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ env.SRC }}
+          ref: ${{ inputs.ref }}
+          token: ${{ secrets.SRC_TOKEN || secrets.SCR_TOKEN }}
+          persist-credentials: false
+
+      - uses: actions/checkout@v4
+        with:
+          path: builds
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Build
+        run: cargo build --release
+
+      - name: Stress test
+        shell: pwsh
+        run: |
+          $env:ARUNA_STRESS = "${{ inputs.levels }}"
+          $env:ARUNA_STRESS_SECS = "${{ inputs.secs }}"
+          $env:ARUNA_STRESS_OUT = "$PWD\stress"
+          $env:RUST_BACKTRACE = "1"
+          $p = Start-Process -FilePath target\release\aruna-gcs.exe -PassThru -RedirectStandardError stress-err.txt -RedirectStandardOutput stress-out.txt
+          if (-not $p.WaitForExit(1500000)) { $p.Kill(); Write-Host "::warning::timed out" }
+          Write-Host "exit: $($p.ExitCode)"
+          New-Item -ItemType Directory -Force stress | Out-Null
+          Copy-Item stress-err.txt stress\err.txt
+          Get-Content stress-err.txt -Tail 60 -ErrorAction SilentlyContinue
+          Get-Content stress\summary.md -ErrorAction SilentlyContinue
+
+      # the results on the branch "stress" of this repo (one commit, replaced each run)
+      - name: To the branch stress
+        if: always()
+        shell: bash
+        run: |
+          cd builds
+          git config user.name "aruna-ci"
+          git config user.email "ci@aruna.local"
+          git checkout --orphan stress-new
+          git rm -rq --cached . || true
+          rm -rf ./* .github 2>/dev/null || true
+          cp -r ../stress ./stress 2>/dev/null || mkdir stress
+          git add stress
+          git commit -qm "stress ${{ inputs.ref }} ${{ inputs.levels }}"
+          git push -f origin HEAD:stress
