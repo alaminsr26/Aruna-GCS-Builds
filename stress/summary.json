@@ -1,0 +1,346 @@
+[
+  {
+    "cpu_avg": 2.9615878404802523,
+    "cpu_max": 17.866411196665503,
+    "level": 1,
+    "loop_gap_max_ms": 30.6876,
+    "loop_gap_p95_ms": 27.4863,
+    "parts": [
+      {
+        "max_ms": 0.8376,
+        "part": "dashboard + logs"
+      },
+      {
+        "max_ms": 0.7893,
+        "part": "map"
+      },
+      {
+        "max_ms": 0.7792,
+        "part": "network, roles, license, airspace, voice"
+      },
+      {
+        "max_ms": 0.6705,
+        "part": "camera, tracking, AI"
+      },
+      {
+        "max_ms": 0.6508,
+        "part": "SETUP"
+      },
+      {
+        "max_ms": 0.12329999999999999,
+        "part": "PLAN"
+      },
+      {
+        "max_ms": 0.106,
+        "part": "photos"
+      },
+      {
+        "max_ms": 0.0931,
+        "part": "settings"
+      },
+      {
+        "max_ms": 0.0478,
+        "part": "fence"
+      },
+      {
+        "max_ms": 0.040299999999999996,
+        "part": "simulator"
+      },
+      {
+        "max_ms": 0.022799999999999997,
+        "part": "ADS-B"
+      },
+      {
+        "max_ms": 0.0205,
+        "part": "photos on map"
+      },
+      {
+        "max_ms": 0.0176,
+        "part": "camera trigger, graphs"
+      },
+      {
+        "max_ms": 0.0143,
+        "part": "find"
+      },
+      {
+        "max_ms": 0.0040999999999999995,
+        "part": "header"
+      }
+    ],
+    "pass": true,
+    "ram_max_mb": 122.671875,
+    "redraws_per_s": 0.0,
+    "telemetry_loss_pct": 0.0,
+    "ui_work_max_ms": 1.147
+  },
+  {
+    "cpu_avg": 4.283161325283844,
+    "cpu_max": 18.71987036864167,
+    "level": 2,
+    "loop_gap_max_ms": 43.3662,
+    "loop_gap_p95_ms": 30.6479,
+    "parts": [
+      {
+        "max_ms": 7.9719999999999995,
+        "part": "PLAN ground check"
+      },
+      {
+        "max_ms": 6.677899999999999,
+        "part": "simulator"
+      },
+      {
+        "max_ms": 1.8982999999999999,
+        "part": "map"
+      },
+      {
+        "max_ms": 0.7705000000000001,
+        "part": "PLAN"
+      },
+      {
+        "max_ms": 0.7676000000000001,
+        "part": "dashboard + logs"
+      },
+      {
+        "max_ms": 0.5987,
+        "part": "photos"
+      },
+      {
+        "max_ms": 0.5233,
+        "part": "network, roles, license, airspace, voice"
+      },
+      {
+        "max_ms": 0.5176000000000001,
+        "part": "ADS-B"
+      },
+      {
+        "max_ms": 0.4439,
+        "part": "PLAN table rows"
+      },
+      {
+        "max_ms": 0.1538,
+        "part": "camera, tracking, AI"
+      },
+      {
+        "max_ms": 0.1346,
+        "part": "PLAN table to the screen"
+      },
+      {
+        "max_ms": 0.1132,
+        "part": "settings"
+      },
+      {
+        "max_ms": 0.0493,
+        "part": "fence"
+      },
+      {
+        "max_ms": 0.032100000000000004,
+        "part": "photos on map"
+      },
+      {
+        "max_ms": 0.0296,
+        "part": "SETUP"
+      },
+      {
+        "max_ms": 0.0236,
+        "part": "camera trigger, graphs"
+      },
+      {
+        "max_ms": 0.004,
+        "part": "PLAN before the table"
+      },
+      {
+        "max_ms": 0.0039,
+        "part": "header"
+      },
+      {
+        "max_ms": 0.0026,
+        "part": "find"
+      }
+    ],
+    "pass": true,
+    "ram_max_mb": 296.56640625,
+    "redraws_per_s": 0.0,
+    "telemetry_loss_pct": 0.0,
+    "ui_work_max_ms": 9.718
+  },
+  {
+    "cpu_avg": 6.329241037641554,
+    "cpu_max": 25.279433030792347,
+    "level": 3,
+    "loop_gap_max_ms": 65.3946,
+    "loop_gap_p95_ms": 41.2755,
+    "parts": [
+      {
+        "max_ms": 65.3146,
+        "part": "simulator"
+      },
+      {
+        "max_ms": 14.344000000000001,
+        "part": "PLAN ground check"
+      },
+      {
+        "max_ms": 2.8960000000000004,
+        "part": "PLAN table rows"
+      },
+      {
+        "max_ms": 1.6397,
+        "part": "PLAN"
+      },
+      {
+        "max_ms": 1.1126,
+        "part": "map"
+      },
+      {
+        "max_ms": 0.8288,
+        "part": "dashboard + logs"
+      },
+      {
+        "max_ms": 0.7262,
+        "part": "PLAN table to the screen"
+      },
+      {
+        "max_ms": 0.3247,
+        "part": "network, roles, license, airspace, voice"
+      },
+      {
+        "max_ms": 0.29750000000000004,
+        "part": "ADS-B"
+      },
+      {
+        "max_ms": 0.1289,
+        "part": "camera, tracking, AI"
+      },
+      {
+        "max_ms": 0.0838,
+        "part": "settings"
+      },
+      {
+        "max_ms": 0.083,
+        "part": "fence"
+      },
+      {
+        "max_ms": 0.0468,
+        "part": "photos on map"
+      },
+      {
+        "max_ms": 0.0298,
+        "part": "photos"
+      },
+      {
+        "max_ms": 0.0231,
+        "part": "camera trigger, graphs"
+      },
+      {
+        "max_ms": 0.0205,
+        "part": "SETUP"
+      },
+      {
+        "max_ms": 0.0117,
+        "part": "header"
+      },
+      {
+        "max_ms": 0.0079,
+        "part": "find"
+      },
+      {
+        "max_ms": 0.0036,
+        "part": "PLAN before the table"
+      }
+    ],
+    "pass": false,
+    "ram_max_mb": 387.17578125,
+    "redraws_per_s": 0.0,
+    "telemetry_loss_pct": 0.0,
+    "ui_work_max_ms": 65.388
+  },
+  {
+    "cpu_avg": 6.444886347313868,
+    "cpu_max": 22.551967447326817,
+    "level": 4,
+    "loop_gap_max_ms": 79.9628,
+    "loop_gap_p95_ms": 41.5243,
+    "parts": [
+      {
+        "max_ms": 20.7482,
+        "part": "PLAN ground check"
+      },
+      {
+        "max_ms": 7.6239,
+        "part": "PLAN table rows"
+      },
+      {
+        "max_ms": 5.445099999999999,
+        "part": "PLAN"
+      },
+      {
+        "max_ms": 3.4621999999999997,
+        "part": "PLAN table to the screen"
+      },
+      {
+        "max_ms": 2.5324,
+        "part": "map"
+      },
+      {
+        "max_ms": 1.8852,
+        "part": "simulator"
+      },
+      {
+        "max_ms": 0.7895000000000001,
+        "part": "dashboard + logs"
+      },
+      {
+        "max_ms": 0.6995,
+        "part": "network, roles, license, airspace, voice"
+      },
+      {
+        "max_ms": 0.4621,
+        "part": "ADS-B"
+      },
+      {
+        "max_ms": 0.1584,
+        "part": "camera, tracking, AI"
+      },
+      {
+        "max_ms": 0.0741,
+        "part": "header"
+      },
+      {
+        "max_ms": 0.0702,
+        "part": "settings"
+      },
+      {
+        "max_ms": 0.0517,
+        "part": "fence"
+      },
+      {
+        "max_ms": 0.028,
+        "part": "photos"
+      },
+      {
+        "max_ms": 0.0183,
+        "part": "photos on map"
+      },
+      {
+        "max_ms": 0.0163,
+        "part": "SETUP"
+      },
+      {
+        "max_ms": 0.011899999999999999,
+        "part": "find"
+      },
+      {
+        "max_ms": 0.0076,
+        "part": "camera trigger, graphs"
+      },
+      {
+        "max_ms": 0.0040999999999999995,
+        "part": "PLAN before the table"
+      }
+    ],
+    "pass": false,
+    "ram_max_mb": 232.76953125,
+    "redraws_per_s": 0.0,
+    "telemetry_loss_pct": 0.0,
+    "ui_work_max_ms": 37.005
+  }
+]
