@@ -119,6 +119,7 @@ jobs:
           $env:ARUNA_V2SHOT = "1"
           $env:QT_QUICK_BACKEND = "software"
           $env:QT_QPA_PLATFORM = "offscreen"
+          $env:QT_QPA_FONTDIR = "C:\Windows\Fonts"
           $pages = @(@(0, "01_dashboard"), @(6, "02_plan"), @(1, "03_camera"), @(2, "04_network"), @(3, "05_logs"), @(5, "06_setup"), @(4, "07_settings"))
           foreach ($run in @(@("1920x1080", "", "1920x1080_"), @("1920x1080", "1", "dark_"), @("1366x768", "", "1366x768_"))) {
             $env:ARUNA_V2SHOT_SIZE = $run[0]
