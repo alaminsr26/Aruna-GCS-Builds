@@ -1,8 +1,9 @@
-name: Rust check (compile + unit tests)
+name: Rust check (compile + unit tests + screenshots)
 
-# Compiles Aruna Ground Control Station (Rust + Slint) from any branch or PR of the private Rust repo and runs the
-# unit tests of both crates. No zip, no release: only a pass / fail in this repo's Actions tab.
-# (The Rust repo cannot run its own Actions right now: account billing / spending limit.)
+# Compiles Aruna Ground Control Station (Rust + Slint) from any branch or PR of the private Rust repo, runs the unit
+# tests of both crates and (shots: true) draws every tab light / dark onto the branch "shots". One build for all of
+# it: the dev profile with light optimisation and no debug info (the Slint UI compiles much faster than release).
+# Releases are built by rust-windows.yml (full release). The Rust repo cannot run its own Actions (billing).
 # ref: a branch (pr/stage7-photos), a commit SHA, or a PR head (refs/pull/46/head)
 on:
   workflow_dispatch:
@@ -11,9 +12,13 @@ on:
         description: Branch, SHA or refs/pull/<n>/head of Aruna-Ground-Control-Station-Rust
         required: true
         default: main
+      shots:
+        description: Also take the screenshots (branch shots)
+        type: boolean
+        default: true
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: rust-check-${{ inputs.ref }}
@@ -21,9 +26,10 @@ concurrency:
 
 env:
   SRC: alaminsr26/Aruna-Ground-Control-Station-Rust
-  # a check, not a release: no LTO / one codegen unit (that is the slow part), so build and tests share it
-  CARGO_PROFILE_RELEASE_LTO: "false"
-  CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
+  CARGO_PROFILE_DEV_OPT_LEVEL: "1"
+  CARGO_PROFILE_DEV_DEBUG: "0"
+  CARGO_PROFILE_TEST_OPT_LEVEL: "1"
+  CARGO_PROFILE_TEST_DEBUG: "0"
   CARGO_INCREMENTAL: "0"
 
 jobs:
@@ -38,6 +44,10 @@ jobs:
           token: ${{ secrets.SRC_TOKEN || secrets.SCR_TOKEN }}
           persist-credentials: false
 
+      - uses: actions/checkout@v4
+        with:
+          path: builds
+
       - name: Commit
         shell: bash
         run: git log -1 --format='%H %s'
@@ -45,11 +55,40 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
 
       - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: check-dev
 
       - name: Build
-        run: cargo build --release --all-targets
+        run: cargo build
 
       - name: Tests
         run: |
-          cargo test --release
-          cargo test --release --manifest-path crates/aruna-mav/Cargo.toml
+          cargo test
+          cargo test --manifest-path crates/aruna-mav/Cargo.toml
+
+      - name: Screenshots
+        if: inputs.shots
+        shell: pwsh
+        run: |
+          $env:ARUNA_SHOTS = "$PWD\shots"
+          $env:RUST_BACKTRACE = "1"
+          $p = Start-Process -FilePath target\debug\aruna-gcs.exe -PassThru -RedirectStandardError err.txt -RedirectStandardOutput out.txt
+          if (-not $p.WaitForExit(240000)) { $p.Kill(); Write-Host "::warning::timed out" }
+          Write-Host "exit: $($p.ExitCode)"
+          Get-Content err.txt -Tail 60 -ErrorAction SilentlyContinue
+
+      - name: To the branch shots
+        if: inputs.shots && always()
+        shell: bash
+        run: |
+          cd builds
+          git config user.name "aruna-ci"
+          git config user.email "ci@aruna.local"
+          git checkout --orphan shots-new
+          git rm -rq --cached . || true
+          rm -rf ./* .github 2>/dev/null || true
+          mkdir -p png
+          cp ../shots/*.png png/ 2>/dev/null || true
+          git add png
+          git commit -qm "shots ${{ inputs.ref }}"
+          git push -f origin HEAD:shots
