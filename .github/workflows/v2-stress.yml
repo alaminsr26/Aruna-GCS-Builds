@@ -17,6 +17,9 @@ on:
       secs:
         description: Seconds per level
         default: "60"
+      mode:
+        description: stress, or shots (V2 pages at 1920x1080 light / dark and 1366x768, for comparing with Rust)
+        default: stress
 
 permissions:
   contents: write
@@ -108,7 +111,28 @@ jobs:
           Get-ChildItem "$env:QT_ROOT_DIR\bin" -File | Where-Object { $_.Name -match '^(avcodec|avformat|avutil|swresample|swscale|avfilter|avdevice)-\d+\.dll$' } |
             ForEach-Object { Copy-Item $_.FullName dist\ -Force }
 
+      - name: Screenshots
+        if: inputs.mode == 'shots'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force stress | Out-Null
+          $env:ARUNA_V2SHOT = "1"
+          $env:QT_QUICK_BACKEND = "software"
+          $env:QT_QPA_PLATFORM = "offscreen"
+          $pages = @(@(0, "01_dashboard"), @(6, "02_plan"), @(1, "03_camera"), @(2, "04_network"), @(3, "05_logs"), @(5, "06_setup"), @(4, "07_settings"))
+          foreach ($run in @(@("1920x1080", "", "1920x1080_"), @("1920x1080", "1", "dark_"), @("1366x768", "", "1366x768_"))) {
+            $env:ARUNA_V2SHOT_SIZE = $run[0]
+            if ($run[1] -eq "1") { $env:ARUNA_V2SHOT_DARK = "1" } else { Remove-Item Env:ARUNA_V2SHOT_DARK -ErrorAction SilentlyContinue }
+            foreach ($p in $pages) {
+              $f = "$PWD\stress\$($run[2])$($p[1]).png"
+              $proc = Start-Process -FilePath dist\ArunaGroundStation.exe -ArgumentList @("--tab", "$($p[0])", "--screenshot", "`"$f`"", "--delay", "5000") -PassThru
+              if (-not $proc.WaitForExit(60000)) { $proc.Kill() }
+              Write-Host "$f $(Test-Path $f)"
+            }
+          }
+
       - name: Stress test
+        if: inputs.mode != 'shots'
         shell: pwsh
         run: |
           $env:ARUNA_STRESS = "${{ inputs.levels }}"
