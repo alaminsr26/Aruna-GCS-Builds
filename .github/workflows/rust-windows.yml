@@ -1,8 +1,10 @@
-name: Rust Windows exe
+name: Rust Windows installer
 
-# Builds ArunaGCS.exe of Aruna Ground Control Station (Rust + Slint), the exe alone (no setup since 8 Dec 2026:
-# the installer, ONNX Runtime, AI models and Aruna Link package are not built; installer-rust/ is kept for later).
-# Result: pre-release rust-v<version>-test with ArunaGCS-Rust-<version>.exe.
+# Builds the Windows installer of Aruna Ground Control Station (Rust + Slint), complete like the V2 installer:
+# ArunaGCS.exe, ONNX Runtime + DirectML (NuGet), the AI models the app uses (newest ai-models-* pre-release of this
+# repo), the Aruna Link package (link-update/aruna-link-*.zip from the newest gcs-v*-test pre-release) and the
+# wizard pictures of V2 (installer-rust/). Own AppId and folder, so Aruna GCS V2 stays installed next to it.
+# Result: pre-release rust-v<version>-test with ArunaGCS-Rust-Setup-<version>.exe (+ the exe alone).
 on:
   workflow_dispatch:
     inputs:
@@ -60,12 +62,73 @@ jobs:
           "V=$v" | Out-File -FilePath $env:GITHUB_ENV -Append
           "SHA=$sha" | Out-File -FilePath $env:GITHUB_ENV -Append
 
-      # only the exe (Iska uses ArunaGCS.exe on its own, no setup: 8 Dec 2026)
-      - name: Exe
+      - name: ONNX Runtime + DirectML
         shell: pwsh
         run: |
+          $ver = $null
+          foreach ($v in @("1.22.1", "1.22.0", "1.21.1", "1.20.1")) {
+            try { Invoke-WebRequest -Uri "https://www.nuget.org/api/v2/package/Microsoft.ML.OnnxRuntime.DirectML/$v" -OutFile ort.zip; $ver = $v; break } catch { }
+          }
+          if (-not $ver) { throw "ONNX Runtime DirectML package not found" }
+          Expand-Archive ort.zip -DestinationPath ort -Force
+          Invoke-WebRequest -Uri "https://www.nuget.org/api/v2/package/Microsoft.AI.DirectML/1.15.4" -OutFile dml.zip
+          Expand-Archive dml.zip -DestinationPath dml -Force
+          Write-Host "::notice title=AI::ONNX Runtime $ver with DirectML 1.15.4"
+
+      # only the models the Rust app loads (VitTrack, DINOv2, MobileSAM, YOLO26 n / s / m)
+      - name: AI models
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '[.[] | select(.tag_name | startswith("ai-models-"))] | sort_by(.created_at) | last | .tag_name')
+          [ -n "$tag" ] || { echo "no ai-models-* release"; exit 1; }
+          echo "::notice title=AI models::$tag"
+          mkdir -p models
+          for f in vittrack.onnx dinov2_s14.onnx mobilesam_encoder.onnx mobilesam_decoder.onnx yolo26n.onnx yolo26s.onnx yolo26m.onnx LICENSES.txt manifest.json; do
+            gh release download "$tag" -R "$GITHUB_REPOSITORY" -p "$f" -D models --clobber || echo "missing $f"
+          done
+          [ -f models/vittrack.onnx ] || { echo "vittrack.onnx missing"; exit 1; }
+          ls -la models
+
+      # the Aruna Link package that goes with the GCS (newest gcs-v*-test pre-release of this repo)
+      - name: Aruna Link package
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '[.[] | select(.tag_name | test("^gcs-v[0-9.]+-test$")) | select(any(.assets[]; .name | startswith("aruna-link-")))] | sort_by(.created_at) | last | .tag_name')
+          [ -n "$tag" ] || { echo "no gcs-v*-test release with an Aruna Link package"; exit 1; }
+          echo "::notice title=Aruna Link::$tag"
+          mkdir -p link-update
+          gh release download "$tag" -R "$GITHUB_REPOSITORY" -p "aruna-link-*.zip" -D link-update --clobber
+          ls -la link-update
+
+      - name: Bundle
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist, dist\models, dist\link-update | Out-Null
+          Copy-Item src-rust\target\release\aruna-gcs.exe dist\ArunaGCS.exe
+          Copy-Item ort\runtimes\win-x64\native\onnxruntime*.dll dist\
+          Copy-Item dml\bin\x64-win\DirectML.dll dist\
+          Copy-Item models\* dist\models\
+          Copy-Item link-update\*.zip dist\link-update\
+          Copy-Item src-rust\RELEASE_NOTES.md dist\
+          Copy-Item src-rust\README.md dist\ -ErrorAction SilentlyContinue
+          Copy-Item src-rust\tools\stress\Stress-test.bat dist\ -ErrorAction SilentlyContinue
+          $root = (Resolve-Path dist).Path
+          Get-ChildItem -Recurse -File dist | ForEach-Object { "{0,-50} {1,8:N1} MB" -f $_.FullName.Substring($root.Length), ($_.Length / 1MB) }
+
+      - name: Build installer (Inno Setup)
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress | Out-Null }
+          & $iscc /DAppVersion=$env:V /DSrcDir=..\src-rust installer-rust\aruna-rust.iss
+          if ($LASTEXITCODE -ne 0) { throw "ISCC failed" }
           New-Item -ItemType Directory -Force out | Out-Null
-          Copy-Item src-rust\target\release\aruna-gcs.exe "out\ArunaGCS-Rust-$env:V.exe"
+          Copy-Item installer-rust\Output\*.exe out\
+          Copy-Item dist\ArunaGCS.exe "out\ArunaGCS-Rust-$env:V.exe"
           Get-ChildItem out
 
       # the pre-release page shows only this version's section of RELEASE_NOTES.md
