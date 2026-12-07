@@ -50,3 +50,25 @@ Name: "{autodesktop}\Aruna Ground Control Station (Rust)"; Filename: "{app}\Arun
 
 [Run]
 Filename: "{app}\ArunaGCS.exe"; Description: "{cm:LaunchProgram,Aruna Ground Control Station}"; Flags: nowait postinstall skipifsilent
+
+[Code]
+// An Aruna GCS still running (also hidden in the tray) holds the files: stop it before copying / removing them.
+procedure StopArunaGcs();
+var
+  R: Integer;
+begin
+  Exec(ExpandConstant('{sys}\taskkill.exe'), '/F /T /IM ArunaGCS.exe', '', SW_HIDE, ewWaitUntilTerminated, R);
+  Sleep(700);
+end;
+
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+begin
+  StopArunaGcs();
+  Result := '';
+end;
+
+function InitializeUninstall(): Boolean;
+begin
+  StopArunaGcs();
+  Result := True;
+end;
