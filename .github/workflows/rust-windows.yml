@@ -4,7 +4,7 @@ name: Rust Windows installer
 # ArunaGCS.exe, ONNX Runtime + DirectML (NuGet), the AI models the app uses (newest ai-models-* pre-release of this
 # repo), the Aruna Link package (link-update/aruna-link-*.zip from the newest gcs-v*-test pre-release) and the
 # wizard pictures of V2 (installer-rust/). Own AppId and folder, so Aruna GCS V2 stays installed next to it.
-# Result: pre-release rust-v<version>-test with ArunaGCS-Rust-Setup-<version>.exe (+ the exe alone).
+# Result: pre-release rust-v<version>-test with ArunaGCS-Rust-Setup-<version>.exe and aruna-link-*.zip.
 on:
   workflow_dispatch:
     inputs:
@@ -128,7 +128,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "ISCC failed" }
           New-Item -ItemType Directory -Force out | Out-Null
           Copy-Item installer-rust\Output\*.exe out\
-          Copy-Item dist\ArunaGCS.exe "out\ArunaGCS-Rust-$env:V.exe"
+          # the Aruna Link package that goes with this GCS, as its own asset (no exe on its own: Iska, 8 Dec 2026)
+          Copy-Item link-update\*.zip out\
           Get-ChildItem out
 
       # the pre-release page shows only this version's section of RELEASE_NOTES.md
@@ -147,7 +148,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: ArunaGCS-Rust-${{ env.V }}
-          path: out/*.exe
+          path: out/*
 
       - name: Pre-release
         shell: bash
@@ -156,5 +157,5 @@ jobs:
         run: |
           tag="rust-v${V}-test"
           gh release delete "$tag" -R "$GITHUB_REPOSITORY" --yes --cleanup-tag 2>/dev/null || true
-          gh release create "$tag" out/*.exe -R "$GITHUB_REPOSITORY" --prerelease \
+          gh release create "$tag" out/* -R "$GITHUB_REPOSITORY" --prerelease \
             --title "Aruna GCS Rust ${V} (test)" --notes-file notes-version.md
