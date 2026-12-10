@@ -156,6 +156,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           tag="rust-v${V}-test"
+          # an APK already there (rust-android.yml) stays on the new release
+          gh release download "$tag" -R "$GITHUB_REPOSITORY" -p "*.apk" -D out --clobber 2>/dev/null || true
           gh release delete "$tag" -R "$GITHUB_REPOSITORY" --yes --cleanup-tag 2>/dev/null || true
           gh release create "$tag" out/* -R "$GITHUB_REPOSITORY" --prerelease \
             --title "Aruna GCS Rust ${V} (test)" --notes-file notes-version.md
