@@ -77,7 +77,8 @@ jobs:
         run: |
           tag="rust-v${V}-test"
           f="ArunaGCS-Rust-Android-${V}.apk"
-          cp "$(ls android/target/release/apk/*.apk | head -1)" "$f"
+          # the signed, aligned one (not aruna-gcs-unaligned.apk: Android refuses it)
+          cp "$(ls android/target/release/apk/*.apk | grep -v unaligned | head -1)" "$f"
           if gh release view "$tag" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload "$tag" "$f" -R "$GITHUB_REPOSITORY" --clobber
           else
