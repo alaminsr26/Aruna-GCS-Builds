@@ -1,7 +1,8 @@
 name: Rust Android APK
 
 # Builds the Android APK of Aruna Ground Control Station (Rust + Slint) from any branch of the private Rust repo
-# (android/ folder: cargo-apk, arm64). The APK is an artifact of the run (debug-signed, package id.aruna.gcs.rust).
+# (android/ folder: cargo-apk, arm64). The APK is an artifact of the run (debug-signed, package id.aruna.gcs.rust)
+# and goes to the pre-release rust-v<version>-test as ArunaGCS-Rust-Android-<version>.apk (next to the Windows setup).
 on:
   workflow_dispatch:
     inputs:
@@ -11,7 +12,7 @@ on:
         default: main
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: rust-android-${{ inputs.ref }}
@@ -65,3 +66,21 @@ jobs:
           name: aruna-gcs-apk
           path: android/target/release/apk/*.apk
           if-no-files-found: error
+
+      - name: Version
+        run: echo "V=$(grep -m1 '^version' Cargo.toml | cut -d'"' -f2)" >> "$GITHUB_ENV"
+
+      # the APK on the same pre-release as the Windows setup (rust-windows.yml keeps it when it makes the release again)
+      - name: Pre-release (APK)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="rust-v${V}-test"
+          f="ArunaGCS-Rust-Android-${V}.apk"
+          cp "$(ls android/target/release/apk/*.apk | head -1)" "$f"
+          if gh release view "$tag" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$tag" "$f" -R "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$tag" "$f" -R "$GITHUB_REPOSITORY" --prerelease \
+              --title "Aruna GCS Rust ${V} (test)" --notes "Aruna Ground Control Station (Rust) ${V}: Android APK. The Windows setup is added by its own build."
+          fi
