@@ -77,6 +77,18 @@ jobs:
           Write-Host "exit: $($p.ExitCode)"
           Get-Content err.txt -Tail 60 -ErrorAction SilentlyContinue
 
+      - name: Screenshots (phone)
+        if: inputs.shots
+        shell: pwsh
+        run: |
+          $env:ARUNA_SHOTS = "$PWD\shots"
+          $env:ARUNA_MOBILE = "1"
+          $env:RUST_BACKTRACE = "1"
+          $p = Start-Process -FilePath target\debug\aruna-gcs.exe -PassThru -RedirectStandardError err-phone.txt -RedirectStandardOutput out-phone.txt
+          if (-not $p.WaitForExit(240000)) { $p.Kill(); Write-Host "::warning::timed out" }
+          Write-Host "exit: $($p.ExitCode)"
+          Get-Content err-phone.txt -Tail 60 -ErrorAction SilentlyContinue
+
       - name: To the branch shots
         if: inputs.shots && always()
         shell: bash
