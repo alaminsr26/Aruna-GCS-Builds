@@ -52,6 +52,17 @@ jobs:
       - name: cargo-apk
         run: cargo install cargo-apk --locked
 
+      # the app crate (Slint UI, thin LTO, 1 codegen unit) needs more than the runner's 16 GB RAM: without swap the
+      # runner is killed mid-build ("shutdown signal" / "lost communication")
+      - name: Swap
+        run: |
+          sudo swapoff -a || true
+          sudo fallocate -l 16G /mnt/swapfile
+          sudo chmod 600 /mnt/swapfile
+          sudo mkswap /mnt/swapfile
+          sudo swapon /mnt/swapfile
+          free -h
+
       - name: Build
         working-directory: android
         run: |
