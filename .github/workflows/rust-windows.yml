@@ -132,6 +132,13 @@ jobs:
           Copy-Item link-update\*.zip out\
           Get-ChildItem out
 
+      # per-file update (as Titan Planner): the list of every file and the changed files only (gz), next to the setup
+      - name: Per-file update list
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python installer-rust/update_files.py
+
       # the pre-release page shows only this version's section of RELEASE_NOTES.md
       - name: Release notes of this version
         shell: pwsh
