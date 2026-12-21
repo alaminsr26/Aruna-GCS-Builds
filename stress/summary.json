@@ -1,0 +1,346 @@
+[
+  {
+    "cpu_avg": 2.649387634650807,
+    "cpu_max": 12.170350242233784,
+    "level": 1,
+    "loop_gap_max_ms": 38.6035,
+    "loop_gap_p95_ms": 33.8089,
+    "parts": [
+      {
+        "max_ms": 16.293,
+        "part": "network, roles, license, voice"
+      },
+      {
+        "max_ms": 1.9532999999999998,
+        "part": "SETUP"
+      },
+      {
+        "max_ms": 1.0283,
+        "part": "dashboard + logs"
+      },
+      {
+        "max_ms": 0.9798999999999999,
+        "part": "map"
+      },
+      {
+        "max_ms": 0.3815,
+        "part": "link"
+      },
+      {
+        "max_ms": 0.3577,
+        "part": "forward, stress test"
+      },
+      {
+        "max_ms": 0.2862,
+        "part": "camera, tracking, AI"
+      },
+      {
+        "max_ms": 0.2023,
+        "part": "settings"
+      },
+      {
+        "max_ms": 0.1474,
+        "part": "ADS-B"
+      },
+      {
+        "max_ms": 0.0759,
+        "part": "simulator"
+      },
+      {
+        "max_ms": 0.049,
+        "part": "PLAN"
+      },
+      {
+        "max_ms": 0.0446,
+        "part": "start"
+      },
+      {
+        "max_ms": 0.044,
+        "part": "find"
+      },
+      {
+        "max_ms": 0.0409,
+        "part": "camera trigger, graphs"
+      },
+      {
+        "max_ms": 0.0406,
+        "part": "fence"
+      },
+      {
+        "max_ms": 0.0315,
+        "part": "photos"
+      },
+      {
+        "max_ms": 0.0076,
+        "part": "header"
+      },
+      {
+        "max_ms": 0.0033,
+        "part": "photos on map"
+      }
+    ],
+    "pass": false,
+    "ram_max_mb": 123.5703125,
+    "redraws_per_s": 0.0,
+    "telemetry_loss_pct": 0.0,
+    "ui_work_max_ms": 16.742
+  },
+  {
+    "cpu_avg": 3.848049944365663,
+    "cpu_max": 12.365573846712389,
+    "level": 2,
+    "loop_gap_max_ms": 49.7415,
+    "loop_gap_p95_ms": 39.8587,
+    "parts": [
+      {
+        "max_ms": 4.083200000000001,
+        "part": "map"
+      },
+      {
+        "max_ms": 1.449,
+        "part": "dashboard + logs"
+      },
+      {
+        "max_ms": 0.4815,
+        "part": "camera, tracking, AI"
+      },
+      {
+        "max_ms": 0.4708,
+        "part": "network, roles, license, voice"
+      },
+      {
+        "max_ms": 0.1487,
+        "part": "ADS-B"
+      },
+      {
+        "max_ms": 0.1261,
+        "part": "settings"
+      },
+      {
+        "max_ms": 0.1202,
+        "part": "forward, stress test"
+      },
+      {
+        "max_ms": 0.1128,
+        "part": "link"
+      },
+      {
+        "max_ms": 0.0858,
+        "part": "simulator"
+      },
+      {
+        "max_ms": 0.07880000000000001,
+        "part": "PLAN"
+      },
+      {
+        "max_ms": 0.0675,
+        "part": "SETUP"
+      },
+      {
+        "max_ms": 0.0485,
+        "part": "photos on map"
+      },
+      {
+        "max_ms": 0.040299999999999996,
+        "part": "start"
+      },
+      {
+        "max_ms": 0.0356,
+        "part": "fence"
+      },
+      {
+        "max_ms": 0.034100000000000005,
+        "part": "photos"
+      },
+      {
+        "max_ms": 0.0334,
+        "part": "find"
+      },
+      {
+        "max_ms": 0.0131,
+        "part": "camera trigger, graphs"
+      },
+      {
+        "max_ms": 0.0089,
+        "part": "header"
+      }
+    ],
+    "pass": false,
+    "ram_max_mb": 151.00390625,
+    "redraws_per_s": 0.0,
+    "telemetry_loss_pct": 0.0,
+    "ui_work_max_ms": 11.925
+  },
+  {
+    "cpu_avg": 4.989463385433729,
+    "cpu_max": 18.963400642951235,
+    "level": 3,
+    "loop_gap_max_ms": 122.2384,
+    "loop_gap_p95_ms": 91.1434,
+    "parts": [
+      {
+        "max_ms": 35.5134,
+        "part": "map"
+      },
+      {
+        "max_ms": 3.7827,
+        "part": "forward, stress test"
+      },
+      {
+        "max_ms": 0.9703999999999999,
+        "part": "dashboard + logs"
+      },
+      {
+        "max_ms": 0.964,
+        "part": "camera, tracking, AI"
+      },
+      {
+        "max_ms": 0.8130000000000001,
+        "part": "network, roles, license, voice"
+      },
+      {
+        "max_ms": 0.7279,
+        "part": "start"
+      },
+      {
+        "max_ms": 0.632,
+        "part": "camera trigger, graphs"
+      },
+      {
+        "max_ms": 0.49019999999999997,
+        "part": "ADS-B"
+      },
+      {
+        "max_ms": 0.1211,
+        "part": "link"
+      },
+      {
+        "max_ms": 0.1138,
+        "part": "settings"
+      },
+      {
+        "max_ms": 0.0679,
+        "part": "fence"
+      },
+      {
+        "max_ms": 0.0608,
+        "part": "simulator"
+      },
+      {
+        "max_ms": 0.0558,
+        "part": "SETUP"
+      },
+      {
+        "max_ms": 0.0392,
+        "part": "photos"
+      },
+      {
+        "max_ms": 0.015099999999999999,
+        "part": "PLAN"
+      },
+      {
+        "max_ms": 0.0058000000000000005,
+        "part": "header"
+      },
+      {
+        "max_ms": 0.0029000000000000002,
+        "part": "find"
+      },
+      {
+        "max_ms": 0.0017000000000000001,
+        "part": "photos on map"
+      }
+    ],
+    "pass": false,
+    "ram_max_mb": 185.97265625,
+    "redraws_per_s": 0.0,
+    "telemetry_loss_pct": 0.0,
+    "ui_work_max_ms": 35.592
+  },
+  {
+    "cpu_avg": 5.718711071202697,
+    "cpu_max": 17.914007689234857,
+    "level": 4,
+    "loop_gap_max_ms": 216.2578,
+    "loop_gap_p95_ms": 68.315,
+    "parts": [
+      {
+        "max_ms": 64.3314,
+        "part": "map"
+      },
+      {
+        "max_ms": 3.8156000000000003,
+        "part": "forward, stress test"
+      },
+      {
+        "max_ms": 1.0673,
+        "part": "simulator"
+      },
+      {
+        "max_ms": 0.9773,
+        "part": "dashboard + logs"
+      },
+      {
+        "max_ms": 0.9602,
+        "part": "ADS-B"
+      },
+      {
+        "max_ms": 0.4168,
+        "part": "network, roles, license, voice"
+      },
+      {
+        "max_ms": 0.1574,
+        "part": "link"
+      },
+      {
+        "max_ms": 0.1186,
+        "part": "settings"
+      },
+      {
+        "max_ms": 0.10450000000000001,
+        "part": "camera, tracking, AI"
+      },
+      {
+        "max_ms": 0.063,
+        "part": "find"
+      },
+      {
+        "max_ms": 0.0591,
+        "part": "PLAN"
+      },
+      {
+        "max_ms": 0.0448,
+        "part": "fence"
+      },
+      {
+        "max_ms": 0.044700000000000004,
+        "part": "camera trigger, graphs"
+      },
+      {
+        "max_ms": 0.044700000000000004,
+        "part": "start"
+      },
+      {
+        "max_ms": 0.0392,
+        "part": "header"
+      },
+      {
+        "max_ms": 0.0386,
+        "part": "SETUP"
+      },
+      {
+        "max_ms": 0.0382,
+        "part": "photos"
+      },
+      {
+        "max_ms": 0.0026,
+        "part": "photos on map"
+      }
+    ],
+    "pass": false,
+    "ram_max_mb": 189.390625,
+    "redraws_per_s": 0.0,
+    "telemetry_loss_pct": 0.0,
+    "ui_work_max_ms": 64.768
+  }
+]
