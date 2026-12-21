@@ -9,12 +9,12 @@
 
 [Setup]
 AppId={{69BE02B1-DB3E-4E85-8F9F-7996051BE03B}
-AppName=Aruna Ground Control Station (Rust)
+AppName=Aruna Ground Control Station
 AppVersion={#AppVersion}
 AppPublisher=Aruna
 DefaultDirName={autopf}\Aruna Ground Control Station Rust
 UsePreviousAppDir=no
-DefaultGroupName=Aruna Ground Control Station Rust
+DefaultGroupName=Aruna Ground Control Station
 UsePreviousGroup=no
 UninstallDisplayIcon={app}\ArunaGCS.exe
 OutputDir=Output
@@ -42,11 +42,14 @@ Source: "..\dist\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs creat
 [InstallDelete]
 ; one Aruna Link package only: the one of this version
 Type: files; Name: "{app}\link-update\*.zip"
+; the old names with "(Rust)" (until 0.9.82): their shortcuts and Start menu folder
+Type: files; Name: "{autodesktop}\Aruna Ground Control Station (Rust).lnk"
+Type: filesandordirs; Name: "{autoprograms}\Aruna Ground Control Station Rust"
 
 [Icons]
-Name: "{group}\Aruna Ground Control Station (Rust)"; Filename: "{app}\ArunaGCS.exe"
-Name: "{group}\Uninstall Aruna Ground Control Station (Rust)"; Filename: "{uninstallexe}"
-Name: "{autodesktop}\Aruna Ground Control Station (Rust)"; Filename: "{app}\ArunaGCS.exe"; Tasks: desktopicon
+Name: "{group}\Aruna Ground Control Station"; Filename: "{app}\ArunaGCS.exe"
+Name: "{group}\Uninstall Aruna Ground Control Station"; Filename: "{uninstallexe}"
+Name: "{autodesktop}\Aruna Ground Control Station"; Filename: "{app}\ArunaGCS.exe"; Tasks: desktopicon
 
 [Run]
 Filename: "{app}\ArunaGCS.exe"; Description: "{cm:LaunchProgram,Aruna Ground Control Station}"; Flags: nowait postinstall skipifsilent
